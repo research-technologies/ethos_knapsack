@@ -4,6 +4,7 @@ require 'nokogiri'
 module Bulkrax
   # Custom XML Entry for British Library's Electronic Theses and Dissertations.
   class XmlEtdDcEntry < XmlEntry # rubocop:disable Metrics/ClassLength
+    include Bulkrax::EthosLocalProcessing
     if Rails.version < '7.1'
       serialize :raw_metadata, Bulkrax::NormalizedJson
     else
