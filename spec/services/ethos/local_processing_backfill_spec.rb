@@ -20,6 +20,10 @@ RSpec.describe Ethos::LocalProcessingBackfill do
       expect(described_class.parse('{"a" => "b"}')).to eq('a' => 'b')
     end
 
+    it 'copes with non-ASCII characters' do
+      expect(described_class.parse({ 'a' => 'Zoë 中 "q"' }.to_s)).to eq('a' => 'Zoë 中 "q"')
+    end
+
     it 'refuses anything that is not plain data' do
       expect { described_class.parse('{"a"=>`rm -rf /`}') }.to raise_error(ArgumentError)
     end
@@ -52,6 +56,27 @@ RSpec.describe Ethos::LocalProcessingBackfill do
           qualification_name: 'PhD',
           ethos_access_rights: 'open'
         )
+      end
+    end
+
+    context 'with names that have no given or family name' do
+      let(:work) do
+        work_class.new(
+          creator: [{ 'creator_family_name' => '', 'creator_given_name' => nil }.to_s],
+          creator_search: [],
+          contributor: [{ 'contributor_family_name' => nil }.to_s,
+                        { 'contributor_family_name' => 'Lovelace', 'contributor_given_name' => 'Ada' }.to_s],
+          contributor_search: [],
+          funder: [],
+          funder_search: [],
+          qualification_name: 'PhD',
+          qualification_level: 'Doctoral',
+          ethos_access_rights: 'open'
+        )
+      end
+
+      it 'drops the blank names' do
+        expect(backfill.changes_for(work)).to eq(contributor_search: ['Ada Lovelace'])
       end
     end
 

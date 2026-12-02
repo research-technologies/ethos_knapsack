@@ -92,9 +92,11 @@ module Ethos
       pm
     end
 
+    # Names with no given/family parts come out of add_local as " ", which isn't worth saving.
     def name_search_changes(work, pm)
       %w[creator_search contributor_search].each_with_object({}) do |field, changes|
-        changes[field.to_sym] = pm[field] if work.public_send(field).blank? && pm[field].present?
+        names = Array(pm[field]).reject(&:blank?)
+        changes[field.to_sym] = names if work.public_send(field).blank? && names.present?
       end
     end
 
@@ -148,7 +150,8 @@ module Ethos
         return parse_array if @s.scan(/\[/)
         return nil if @s.scan(/nil\b/)
         str = @s.scan(/"(?:[^"\\]|\\.)*"/)
-        return str.undump if str
+        # inspect leaves UTF-8 characters unescaped but undump refuses non-ASCII, so escape them first
+        return str.gsub(/[^\x00-\x7F]/) { |c| format('\\u{%x}', c.ord) }.undump if str
         raise ArgumentError, "unexpected input at #{@s.pos}: #{@s.rest[0, 20].inspect}"
       end
 
