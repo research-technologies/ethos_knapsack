@@ -7,7 +7,9 @@ module HykuKnapsack
     # Rails serves the host app's public/ only; without this anything the
     # knapsack ships there, such as a generated IIIF viewer, 404s.
     initializer 'hyku_knapsack.static_assets' do |app|
-      app.middleware.use ::ActionDispatch::Static, HykuKnapsack::Engine.root.join('public').to_s
+      # app.middleware.use ::ActionDispatch::Static, HykuKnapsack::Engine.root.join('public').to_s
+      # make any knsapsack static files (e.g. robots.txt take precendnce over the gem or hyku ones)
+      app.middleware.insert_before ::ActionDispatch::Static, ::ActionDispatch::Static, HykuKnapsack::Engine.root.join('public').to_s
     end
 
     # Flipflop loads the host app's config/features.rb only; register the

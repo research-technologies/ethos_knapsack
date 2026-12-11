@@ -20,7 +20,10 @@ module Bulkrax
 
     def create_file_sets; end
 
-    def file_sets; end
+    # Bulkrax >= 10 create_objects iterates every type's records, so these must be enumerable
+    def file_sets
+      []
+    end
 
     def collection_entry_class; end
 
@@ -95,7 +98,9 @@ module Bulkrax
     alias create_from_worktype create_new_entries
     alias create_from_all create_new_entries
 
-    def collections; end
+    def collections
+      []
+    end
 
     def valid_entry_types
       [entry_class.to_s]
