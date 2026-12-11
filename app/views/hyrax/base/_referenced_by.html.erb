@@ -1,0 +1,29 @@
+<% unless presenter.referenced_by.all?(&:blank?) %>
+  <%= presenter.attribute_to_html(:referenced_by, render_as: :external_link, html_dl: true) %>
+<% else %>
+
+  <% embargo_date = presenter.embargo_date.first %>
+  <% unless embargo_date.blank? %>
+    <% embargo_date_date = DateTime.parse(embargo_date) %>
+    <% embargo_date = nil unless Date.tomorrow.before?(embargo_date_date) %>
+  <% end %>
+  <% access_rights = presenter.ethos_access_rights.first %>
+  <div class="metadata-group">
+    <dt>Access Thesis</dt>
+    <dd>
+      <ul class="tabular">
+        <li class="attribute attribute-language">
+          <span itemprop="inReferencedBy">
+          <% if access_rights.present? && access_rights == "restricted" %>
+            Access to this thesis is currently restricted by the author or awarding institution, and no end date has been provided. No link to a university repository record is currently available in EThOS.
+          <% elsif embargo_date.present? %>
+            This thesis is under embargo until <%= embargo_date_date.strftime("%d %B %Y") %>. The embargo has been set by the author or awarding institution. No link to a university repository record is currently available in EThOS.
+          <% else %>
+            No link to a university repository record is currently available in EThOS. If you would like more information, you may wish to contact <%= presenter.current_he_institution.blank? ? "the university in question" : Hyrax::CurrentHeInstitutionsService.label(presenter.current_he_institution) %>..
+          <% end %>
+          </span>
+        </li>
+      </ul>
+    </dd>
+  </div>
+<% end %>
