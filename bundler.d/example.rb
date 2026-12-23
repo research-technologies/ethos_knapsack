@@ -8,4 +8,4 @@
 
 # OVERRIDE Bulkrax (floating on main) Gemfile bulkrax source: pins to a fixed commit instead of floating on main.
 #   Keep: converts an unreviewed floating dependency into an explicit, auditable pin.
-override_gem "bulkrax", github: "samvera/bulkrax", ref: "acc18e45a95e05d9f3c030ddef0a84a71a8d5975"
+override_gem "bulkrax", github: "samvera/bulkrax", ref: "45e8b85ff94cc5d074ea2a262b24fcee16ceca91"
